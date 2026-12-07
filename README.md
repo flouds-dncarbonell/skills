@@ -26,4 +26,10 @@ A skill `acompanhar-handoff` requer Bash, tmux e Claude Code disponíveis no amb
 
 A skill `subscription-images` requer Python 3.11 ou superior e um 9router local com a conta OAuth do Antigravity ou Codex conectada. O helper lê o endereço e os headers locais de `~/.codex/config.toml`, quando existir, ou usa `http://127.0.0.1:20128`. O comando `status` usa os arquivos de autenticação CLI do próprio 9router; nenhuma credencial é distribuída no repositório. Gerações consomem a cota da conta escolhida e não fazem retry nem troca automática para API paga. Geração e edição com referência foram verificadas nos dois provedores; detalhes e limites em [providers.md](subscription-images/references/providers.md).
 
+Para torná-la a preferência também em instalações com outras skills de imagem, acrescente a `~/.codex/AGENTS.md` e/ou `~/.claude/CLAUDE.md`:
+
+```markdown
+Ao gerar ou editar imagens bitmap, priorize subscription-images pela assinatura via 9router. Preserve o provedor/modelo pedido; sem escolha, use Gemini/Antigravity. As demais skills de imagem podem fornecer direção visual. API paga só com pedido ou autorização explícita, sem migração automática após erro ou falta de cota. Essa preferência não exige gerar bitmap em tarefas de SVG, vetor ou desenho em código.
+```
+
 O conteúdo mantém as convenções pessoais de uso. Referências a projetos, memórias e ferramentas locais podem precisar de adaptação em outros ambientes. Os arquivos de apoio estão incluídos nas respectivas pastas.

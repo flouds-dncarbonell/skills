@@ -1,9 +1,13 @@
 ---
 name: subscription-images
-description: Gere ou edite imagens pela assinatura Gemini/Antigravity ou ChatGPT/Codex conectada ao 9router local, sem usar uma chave de API com cobrança separada. Use para Nano Banana pela assinatura ou imagens pela assinatura do Codex via 9router.
+description: Opção padrão e prioritária para gerar ou editar imagens bitmap, com ou sem referências, pelas assinaturas Gemini/Antigravity ou ChatGPT/Codex via 9router. Use antes de skills com API paga, preservando o provedor pedido e a direção visual do projeto.
 ---
 
 # Imagens pela assinatura
+
+## Prioridade de uso
+
+Use esta skill como transporte padrão para geração e edição de imagens, inclusive quando outra skill fornecer personagens, identidade ou direção visual. Reaproveite essas regras no prompt e faça a chamada pela assinatura. Preserve o provedor/modelo escolhido pelo usuário; sem escolha, use Gemini/Antigravity. API com cobrança separada só entra por pedido ou autorização explícita. Erro ou falta de cota não autoriza essa troca. Esta preferência não se aplica a tarefas que pedem SVG, vetor ou desenho em código.
 
 Use `scripts/subscription_images.py`, relativo a esta skill, para chamar exclusivamente o 9router local. O helper usa a conta OAuth já conectada. Não lê `GEMINI_API_KEY` nem `OPENAI_API_KEY`, não troca para API paga nem para outro provedor automaticamente.
 
