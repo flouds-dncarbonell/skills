@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import struct
 import sys
 import time
@@ -16,7 +17,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-DEFAULTS = {'gemini': 'ag/gemini-3.1-flash-image', 'codex': 'cx/gpt-image-2.5'}
+DEFAULTS = {'gemini': 'ag/gemini-nano-banana-2.1', 'codex': 'cx/gpt-image-2.6-sunburst'}
 MAX_RESPONSE = 100 * 1024 * 1024
 
 
@@ -108,14 +109,43 @@ def status(args):
     report = {'router': root, 'providers': {}}
     for name, identity in [('gemini', 'antigravity'), ('codex', 'codex')]:
         accounts = [c for c in connections if c.get('provider') == identity]
-        report['providers'][name] = {'default_image_model': DEFAULTS[name], 'connected_accounts': len(accounts), 'active_accounts': sum(c.get('isActive') is True for c in accounts), 'availability': 'requires successful image generation to confirm'}
+        blocker = model_routing_blocker(DEFAULTS[name])
+        report['providers'][name] = {'default_image_model': DEFAULTS[name], 'connected_accounts': len(accounts), 'active_accounts': sum(c.get('isActive') is True for c in accounts), 'availability': 'blocked by installed router' if blocker else 'requires successful image generation to confirm', 'routing_blocker': blocker}
     report['note'] = 'No generation requested. Text /v1/models can omit image-only models. Subscription quota is not an API dollar price.'
     return report
 
 
+def model_routing_blocker(model):
+    """Detect 9router 0.5.128's silent substitution of Nano Banana 2.1."""
+    if model != 'ag/gemini-nano-banana-2.1':
+        return None
+    executable = shutil.which('9router')
+    if not executable:
+        return 'Cannot inspect local 9router image routing for Nano Banana 2.1. Update the router or explicitly choose a supported model; no automatic downgrade.'
+    package = Path(executable).resolve().parent
+    route = package/'app/.next-cli-build/server/app/api/v1/images/generations/route.js'
+    try:
+        code = route.read_text()
+    except OSError:
+        return 'Cannot verify that this router forwards Nano Banana 2.1 unchanged. No automatic downgrade; verify the installed image adapter first.'
+    legacy = r'/image|imagen|image-generation/i.test(a||"")?a:"gemini-3.1-flash-image"'
+    if legacy in code:
+        return 'Installed 9router silently maps gemini-nano-banana-2.1 to gemini-3.1-flash-image. Generation blocked before consuming quota. Update the Antigravity image adapter, or explicitly select --model ag/gemini-3.1-flash-image if the older model is wanted.'
+    if not re.search(r'/[^/]*nano-banana[^/]*/i\.test\(a\|\|""\)\?a:', code):
+        return 'Unrecognized Nano Banana routing. Confirm that gemini-nano-banana-2.1 is forwarded unchanged before enabling this model.'
+    executor = package/'app/.next-cli-build/server/chunks/9777.js'
+    try:
+        native_images = executor.read_text()
+    except OSError:
+        return 'Cannot verify native image request wrapping for Nano Banana 2.1 in this router build. Verify the Antigravity executor before generating.'
+    if 'H=[/image/i,/imagen/i,/image-generation/i,/nano-banana/i]' not in native_images:
+        return 'Installed Antigravity executor does not recognize Nano Banana 2.1 as an image model. Update the native image request wrapping before generating.'
+    return None
+
+
 def build_body(args):
     model = args.model or DEFAULTS[args.provider]
-    pattern = r'ag/(?:gemini-[A-Za-z0-9.-]*image[A-Za-z0-9.-]*|imagen-[A-Za-z0-9.-]+)' if args.provider == 'gemini' else r'cx/gpt-image-[A-Za-z0-9.-]+'
+    pattern = r'ag/(?:gemini-nano-banana-2\.1|gemini-[A-Za-z0-9.-]*image[A-Za-z0-9.-]*|imagen-[A-Za-z0-9.-]+)' if args.provider == 'gemini' else r'cx/gpt-image-[A-Za-z0-9.-]+'
     if not re.fullmatch(pattern, model):
         raise ValueError('Use an image model of the selected subscription provider; text models, combos and paid API providers are not accepted')
     prompt = Path(args.prompt_file).read_text() if args.prompt_file else args.prompt
@@ -165,7 +195,10 @@ def generate(args):
         raise ValueError('Output or sibling image/metadata exists; choose a new versioned filename')
     safe_body = {k:v for k,v in body.items() if k != 'images'}
     if args.dry_run:
-        return {'dry_run': True, 'provider': args.provider, 'body': safe_body, 'references': references, 'requested_output': str(requested)}
+        return {'dry_run': True, 'provider': args.provider, 'body': safe_body, 'references': references, 'requested_output': str(requested), 'routing_blocker': model_routing_blocker(body['model'])}
+    blocker = model_routing_blocker(body['model'])
+    if blocker:
+        raise ValueError(blocker)
     root, headers = local_url()
     requested.parent.mkdir(parents=True, exist_ok=True)
     with metadata_path.open('x') as output:

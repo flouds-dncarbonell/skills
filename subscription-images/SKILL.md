@@ -15,10 +15,11 @@ O pedido de gerar imagens autoriza consumir a cota do provedor escolhido, dentro
 
 ## Escolher o caminho
 
-- **Nano Banana / assinatura Gemini:** `--provider gemini`, pelo Antigravity, modelo padrão `ag/gemini-3.1-flash-image`.
-- **Assinatura ChatGPT/Codex:** `--provider codex`, modelo padrão `cx/gpt-image-2.5`.
+- **Nano Banana / assinatura Gemini:** `--provider gemini`, pelo Antigravity, modelo mais recente configurado `ag/gemini-nano-banana-2.1`. O 9router 0.5.128 original não o encaminha corretamente; o helper verifica o adaptador antes de gastar cota. Na instalação local com adaptador corrigido, o provedor retornou `404`: acesso ao 2.1 não confirmado. Não troque por `3.1 Flash Image` sem pedido explícito.
+- **Assinatura ChatGPT/Codex:** `--provider codex`, modelo padrão `cx/gpt-image-2.6-sunburst`. `cx/gpt-image-2.6-flare` é a variante para iterações rápidas, quando escolhida explicitamente.
 - Preserve o provedor pedido. Sem escolha explícita, use Gemini para esta skill. Não altere modelos de texto, combos ou fallback do Codex/Claude.
 - Leia [estado verificado e limites](references/providers.md) para responder sobre acesso e capacidades. `status` verifica as conexões sem gerar. Presença no catálogo não comprova acesso; `/v1/models` pode omitir modelos exclusivos de imagem.
+- Quando o usuário pedir os modelos mais recentes, consulte as páginas oficiais de [Nano Banana](https://ai.google.dev/gemini-api/docs/image-generation) e [GPT Image](https://developers.openai.com/api/docs/guides/image-generation), confirme os identificadores e o acesso pela assinatura e atualize os padrões se necessário. Não confunda a última versão documentada com a última disponível na conta. Não faça downgrade automático para um modelo antigo.
 
 ```bash
 python3 ~/.codex/skills/subscription-images/scripts/subscription_images.py status

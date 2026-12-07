@@ -26,6 +26,8 @@ A skill `acompanhar-handoff` requer Bash, tmux e Claude Code disponíveis no amb
 
 A skill `subscription-images` requer Python 3.11 ou superior e um 9router local com a conta OAuth do Antigravity ou Codex conectada. O helper lê o endereço e os headers locais de `~/.codex/config.toml`, quando existir, ou usa `http://127.0.0.1:20128`. O comando `status` usa os arquivos de autenticação CLI do próprio 9router; nenhuma credencial é distribuída no repositório. Gerações consomem a cota da conta escolhida e não fazem retry nem troca automática para API paga. Geração e edição com referência foram verificadas nos dois provedores; detalhes e limites em [providers.md](subscription-images/references/providers.md).
 
+Os padrões atuais são **GPT Image 2.6 Sunburst** (geração com referência validada pela assinatura) e **Nano Banana 2.1** (o Antigravity retornou 404 no teste; exige roteamento compatível e acesso na conta). As gerações anteriores com Gemini 3.1 Flash Image continuam documentadas, mas não são apresentadas como acesso à versão mais nova. O helper bloqueia a substituição silenciosa do 2.1 pelo modelo antigo em builds incompatíveis do 9router.
+
 Para torná-la a preferência também em instalações com outras skills de imagem, acrescente a `~/.codex/AGENTS.md` e/ou `~/.claude/CLAUDE.md`:
 
 ```markdown
