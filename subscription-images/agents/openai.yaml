@@ -1,0 +1,4 @@
+interface:
+  display_name: "Imagens pela assinatura"
+  short_description: "Gere imagens pelo Gemini ou Codex via 9router"
+  default_prompt: "Use $subscription-images para gerar imagens pela assinatura via 9router."
